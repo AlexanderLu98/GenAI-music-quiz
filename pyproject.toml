@@ -1,0 +1,14 @@
+[project]
+name = "genai-music-quiz"
+version = "0.1.0"
+description = "LangGraph-oriented pipeline for lyric mutation and quiz generation"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
