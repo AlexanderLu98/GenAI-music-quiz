@@ -5,15 +5,23 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeou
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from .adapters import DeterministicTranslator, HeuristicLLMAdapter, LLMAdapter, TranslatorAdapter
+from .adapters import (
+    DeterministicTranslator,
+    HeuristicLLMAdapter,
+    LLMAdapter,
+    LyricsProviderAdapter,
+    NullLyricsProvider,
+    TranslatorAdapter,
+)
 from .errors import PipelineError, TranslationError
 from .logging_utils import JsonRunLogger
-from .models import CostMonitoring, Facit, PipelineState, SongInput, TranslationStep, utc_now_iso
+from .models import CostMonitoring, Facit, FetchedSongContext, PipelineState, SongInput, TranslationStep, utc_now_iso
 from .policy import PolicyConfig, policy_gate_format, policy_gate_language, policy_gate_length, policy_gate_similarity
 from .storage import StateStore
 from .utils import (
     chunk_text,
     compute_input_hash,
+    normalize_text,
     normalize_song_input,
     ordered_pairs,
     retry_with_backoff,
@@ -66,6 +74,9 @@ class PipelineConfig:
     translator_timeout_s: float = 8.0
     translator_retries: int = 3
     translator_chunk_max_chars: int = 1800
+    lyrics_fetch_timeout_s: float = 8.0
+    lyrics_fetch_retries: int = 2
+    lyrics_fetch_source_name: str = "lyrics-provider"
     rate_limit_calls_per_second: float = 4.0
     policy: PolicyConfig = field(default_factory=PolicyConfig)
     cost: CostConfig = field(default_factory=CostConfig)
@@ -77,11 +88,13 @@ class LyricsQuizPipeline:
         store: StateStore,
         translator: TranslatorAdapter | None = None,
         llm: LLMAdapter | None = None,
+        lyrics_provider: LyricsProviderAdapter | None = None,
         config: PipelineConfig | None = None,
     ) -> None:
         self.store = store
         self.translator = translator or DeterministicTranslator()
         self.llm = llm or HeuristicLLMAdapter()
+        self.lyrics_provider = lyrics_provider or NullLyricsProvider()
         self.config = config or PipelineConfig()
         self.rate_limiter = RateLimiter(self.config.rate_limit_calls_per_second)
 
@@ -127,8 +140,33 @@ class LyricsQuizPipeline:
 
     def ingest_song(self, song_input: SongInput, run_id: str | None = None) -> PipelineState:
         normalized = normalize_song_input(song_input)
-        validate_song_input(normalized)
+        validate_song_input(normalized, require_lyrics=False)
         state = PipelineState.create(song_input=normalized, run_id=run_id)
+        if not state.input.original_lyrics:
+            fetched_context = self._fetch_song_context(state.input)
+            if fetched_context:
+                fetched_lyrics = normalize_text(fetched_context.get("original_lyrics", ""))
+                if fetched_lyrics:
+                    state.input.original_lyrics = fetched_lyrics
+                fetched_title = normalize_text(fetched_context.get("original_title", ""))
+                if fetched_title:
+                    state.input.original_title = fetched_title
+                fetched_artist = normalize_text(fetched_context.get("original_artist", ""))
+                if fetched_artist:
+                    state.input.original_artist = fetched_artist
+                fetched_genre = normalize_text(fetched_context.get("genre", ""))
+                if fetched_genre:
+                    state.input.genre = fetched_genre
+                state.intermediate.fetched_song_context = FetchedSongContext(
+                    source=normalize_text(
+                        fetched_context.get("source", self.config.lyrics_fetch_source_name)
+                    ),
+                    original_title=state.input.original_title,
+                    original_artist=state.input.original_artist,
+                    original_lyrics=state.input.original_lyrics,
+                    genre=state.input.genre,
+                )
+        validate_song_input(state.input)
         state.meta.model = self.llm.model_name
         self._apply_cost_config(state)
         self._refresh_costs(state)
@@ -237,6 +275,27 @@ class LyricsQuizPipeline:
     def _checkpoint(self, state: PipelineState, input_hash: str) -> None:
         self.store.save_state(state)
         self.store.upsert_run(state=state, input_hash=input_hash)
+
+    def _fetch_song_context(self, song_input: SongInput) -> dict[str, str] | None:
+        last_error: Exception | None = None
+        for attempt in range(1, self.config.lyrics_fetch_retries + 1):
+            try:
+                self.rate_limiter.wait()
+                return self.lyrics_provider.fetch_song_context(
+                    original_title=song_input.original_title,
+                    original_artist=song_input.original_artist,
+                    genre=song_input.genre,
+                    target_language=song_input.language_chain[0],
+                    timeout_s=self.config.lyrics_fetch_timeout_s,
+                )
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                if attempt == self.config.lyrics_fetch_retries:
+                    break
+                time.sleep(0.25 * (2 ** (attempt - 1)))
+        if last_error:
+            raise PipelineError(f"Lyrics fetch failed after retries: {last_error}") from last_error
+        return None
 
     def _translate_with_retries(self, text: str, source_language: str, target_language: str) -> str:
         chunks = chunk_text(text, self.config.translator_chunk_max_chars)

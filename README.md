@@ -2,6 +2,7 @@
 
 Dette prosjektet implementerer en deterministisk, stateful pipeline for:
 - input-ingest og validering
+- valgfri henting av manglende lyrics/metadata via provider-step før streng validering
 - oversettelseskjede (language chain)
 - stil-ekstraksjon
 - omskriving av lyrics med policy-gates

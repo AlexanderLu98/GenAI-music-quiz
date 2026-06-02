@@ -114,6 +114,56 @@ def test_validation_rejects_short_language_chain(tmp_path: Path) -> None:
         pipeline.run(bad)
 
 
+def test_fetch_step_populates_missing_lyrics(tmp_path: Path) -> None:
+    class StubLyricsProvider:
+        def fetch_song_context(
+            self,
+            original_title: str,
+            original_artist: str,
+            genre: str,  # noqa: ARG002
+            target_language: str,  # noqa: ARG002
+            timeout_s: float,  # noqa: ARG002
+        ) -> dict[str, str]:
+            return {
+                "source": "stub-provider",
+                "original_title": original_title,
+                "original_artist": original_artist,
+                "original_lyrics": "[Verse]\nHentet tekst\n[Chorus]\nHentet refreng",
+            }
+
+    store = StateStore(base_dir=tmp_path)
+    pipeline = LyricsQuizPipeline(store=store, lyrics_provider=StubLyricsProvider())
+    missing = sample_input()
+    missing.original_lyrics = ""
+
+    result = pipeline.run(missing)
+    payload = store.read_output(result["run_id"])
+
+    assert payload["input"]["original_lyrics"]
+    assert payload["intermediate"]["fetched_song_context"]["source"] == "stub-provider"
+
+
+def test_fetch_step_requires_lyrics_if_provider_has_no_hit(tmp_path: Path) -> None:
+    class EmptyLyricsProvider:
+        def fetch_song_context(
+            self,
+            original_title: str,  # noqa: ARG002
+            original_artist: str,  # noqa: ARG002
+            genre: str,  # noqa: ARG002
+            target_language: str,  # noqa: ARG002
+            timeout_s: float,  # noqa: ARG002
+        ) -> None:
+            return None
+
+    store = StateStore(base_dir=tmp_path)
+    pipeline = LyricsQuizPipeline(store=store, lyrics_provider=EmptyLyricsProvider())
+    missing = sample_input()
+    missing.original_lyrics = ""
+
+    with pytest.raises(ValidationError):
+        pipeline.run(missing)
+
+
 def test_translation_timeout_raises_error(tmp_path: Path) -> None:
     class SlowTranslator:
         def translate(self, text: str, source_language: str, target_language: str, timeout_s: float) -> str:  # noqa: ARG002

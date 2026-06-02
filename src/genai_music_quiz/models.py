@@ -47,10 +47,20 @@ class StyleFeatures:
 
 
 @dataclass
+class FetchedSongContext:
+    source: str
+    original_title: str
+    original_artist: str
+    original_lyrics: str
+    genre: str
+
+
+@dataclass
 class IntermediateState:
     translations: list[TranslationStep] = field(default_factory=list)
     mutated_lyrics: str = ""
     style_features: StyleFeatures | None = None
+    fetched_song_context: FetchedSongContext | None = None
 
 
 @dataclass
@@ -182,10 +192,13 @@ class PipelineState:
         ]
         style_payload = payload.get("intermediate", {}).get("style_features")
         style_features = StyleFeatures(**style_payload) if style_payload else None
+        fetched_payload = payload.get("intermediate", {}).get("fetched_song_context")
+        fetched_song_context = FetchedSongContext(**fetched_payload) if fetched_payload else None
         intermediate = IntermediateState(
             translations=translations,
             mutated_lyrics=payload.get("intermediate", {}).get("mutated_lyrics", ""),
             style_features=style_features,
+            fetched_song_context=fetched_song_context,
         )
         facit_payload = payload.get("output", {}).get("facit")
         facit = Facit(**facit_payload) if facit_payload else None

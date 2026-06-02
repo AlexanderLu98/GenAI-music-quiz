@@ -21,13 +21,14 @@ def normalize_text(value: str) -> str:
     return "\n".join(lines).strip()
 
 
-def validate_song_input(song_input: SongInput) -> None:
+def validate_song_input(song_input: SongInput, require_lyrics: bool = True) -> None:
     required_fields = [
         song_input.original_title,
         song_input.original_artist,
-        song_input.original_lyrics,
         song_input.genre,
     ]
+    if require_lyrics:
+        required_fields.append(song_input.original_lyrics)
     if any(not field or not field.strip() for field in required_fields):
         raise ValidationError("Input contains empty required fields")
     if len(song_input.language_chain) < 2:

@@ -33,6 +33,18 @@ class LLMAdapter(Protocol):
         ...
 
 
+class LyricsProviderAdapter(Protocol):
+    def fetch_song_context(
+        self,
+        original_title: str,
+        original_artist: str,
+        genre: str,
+        target_language: str,
+        timeout_s: float,
+    ) -> dict[str, str] | None:
+        ...
+
+
 @dataclass
 class DeterministicTranslator:
     mutation_salt: int = 17
@@ -156,3 +168,16 @@ class StaticLLMAdapter:
 
     def detect_language(self, text: str) -> tuple[str, TokenUsage]:  # noqa: ARG002
         return self.detected_language, TokenUsage(input=1, output=1)
+
+
+@dataclass
+class NullLyricsProvider:
+    def fetch_song_context(
+        self,
+        original_title: str,  # noqa: ARG002
+        original_artist: str,  # noqa: ARG002
+        genre: str,  # noqa: ARG002
+        target_language: str,  # noqa: ARG002
+        timeout_s: float,  # noqa: ARG002
+    ) -> dict[str, str] | None:
+        return None

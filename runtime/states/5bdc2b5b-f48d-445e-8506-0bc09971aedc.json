@@ -1,0 +1,114 @@
+{
+  "run_id": "5bdc2b5b-f48d-445e-8506-0bc09971aedc",
+  "input": {
+    "original_title": "Natt i byen",
+    "original_artist": "Eksempelband",
+    "original_lyrics": "[Verse]\nLys i gaten, tomme sko\nVind mot veggen, ingen ro\nVi går sakte gjennom regn\nNavn i tåke, samme tegn\n[Chorus]\nHold meg nær når natten faller\nVi er ekko mellom haller\nHold meg nær, vi mister tid\nSangen går i mørkets strid",
+    "genre": "indie pop",
+    "language_chain": [
+      "no",
+      "ja",
+      "es",
+      "de",
+      "no"
+    ]
+  },
+  "intermediate": {
+    "translations": [
+      {
+        "from": "no",
+        "to": "ja",
+        "text": "[Verse]\nsko Lys i gaten, tomme\nro Vind mot veggen, ingen\nregn Vi går sakte gjennom\nsamme tåke, i Navn tegn\n[Chorus]\nnær når natten faller Hold meg\nhaller Vi er ekko mellom\nmeg Hold tid mister vi nær,\nmørkets i går Sangen strid"
+      },
+      {
+        "from": "ja",
+        "to": "es",
+        "text": "[Verse]\ngaten, i Lys sko tomme\ningen ro Vind mot veggen,\nsakte går Vi regn gjennom\ntegn samme tåke, i Navn\n[Chorus]\nnatten når nær meg Hold faller\nekko er Vi haller mellom\nmister vi nær, meg Hold tid\nstrid mørkets i går Sangen"
+      },
+      {
+        "from": "es",
+        "to": "de",
+        "text": "[Verse]\nLys sko tomme gaten, i\nVind mot veggen, ingen ro\nVi regn gjennom sakte går\nsamme tegn Navn i tåke,\n[Chorus]\nnatten faller Hold meg nær når\nVi haller mellom ekko er\nmister tid Hold meg nær, vi\nmørkets strid Sangen går i"
+      },
+      {
+        "from": "de",
+        "to": "no",
+        "text": "[Verse]\ntomme gaten, i Lys sko\nveggen, ingen ro Vind mot\nregn Vi går sakte gjennom\nNavn i tåke, samme tegn\n[Chorus]\nnatten faller Hold meg nær når\nmellom ekko er Vi haller\nvi nær, meg Hold tid mister\nSangen går i mørkets strid"
+      }
+    ],
+    "mutated_lyrics": "[Verse]\ntomme gaten, i Lys sko\nveggen, ingen ro Vind mot\nregn Vi går sakte gjennom\nNavn i tåke, samme tegn\n[Chorus]\nnatten faller Hold meg nær når\nmellom ekko er Vi haller\nvi nær, meg Hold tid mister\nSangen går i mørkets strid",
+    "style_features": {
+      "tempo_hint": "mid",
+      "tone": [
+        "melancholic",
+        "indie pop"
+      ],
+      "rhyme_density": 0.177,
+      "structure": [
+        "verse",
+        "verse",
+        "verse",
+        "verse",
+        "verse",
+        "chorus"
+      ],
+      "rhythmic_complexity": 0.367
+    }
+  },
+  "output": {
+    "generated_lyrics": "[Verse]\nVerse, melancholic #1\ntomme gaten, i Lys sko, melancholic #2\nveggen, ingen ro Vind mot, melancholic #3\nregn Vi går sakte gjennom, melancholic #4\nNavn i tåke, samme tegn, melancholic #5\n\n[Chorus]\nChorus, indie pop glow #1\nnatten faller Hold meg nær når, indie pop glow #2\nmellom ekko er Vi haller, indie pop glow #3\nvi nær, meg Hold tid mister, indie pop glow #4\n\n[Verse]\nVerse, midnight memory #1\ntomme gaten, i Lys sko, midnight memory #2\nveggen, ingen ro Vind mot, midnight memory #3\nregn Vi går sakte gjennom, midnight memory #4\n\n[Bridge]\nChorus, restless heart #1\nnatten faller Hold meg nær når, restless heart #2\nmellom ekko er Vi haller, restless heart #3\n\n[Chorus]\nChorus, mid #1\nnatten faller Hold meg nær når, mid #2\nmellom ekko er Vi haller, mid #3\nvi nær, meg Hold tid mister, mid #4",
+    "quiz_title": "Hvilken låt er dette? (indie pop)",
+    "facit": {
+      "original_song": "Natt i byen",
+      "original_artist": "Eksempelband",
+      "genre": "indie pop",
+      "language_chain": [
+        "no",
+        "ja",
+        "es",
+        "de",
+        "no"
+      ],
+      "difficulty_score": 0.821,
+      "style_shift_score": 0.761
+    }
+  },
+  "meta": {
+    "started_at": "2026-06-02T12:40:53.776762+00:00",
+    "finished_at": "2026-06-02T12:40:54.547950+00:00",
+    "model": "heuristic-llm-v1",
+    "token_usage": {
+      "input": 128,
+      "output": 297
+    },
+    "cost_monitoring": {
+      "currency": "USD",
+      "llm_input_per_1k_tokens": 0.5,
+      "llm_output_per_1k_tokens": 1.0,
+      "translator_per_million_chars": 20.0,
+      "llm_kwh_per_1k_tokens": 0.004,
+      "llm_output_kwh_per_1k_tokens": 0.006,
+      "translator_kwh_per_million_chars": 0.12,
+      "grid_kgco2e_per_kwh": 0.0,
+      "biomass_kwh_per_tree": 2000.0,
+      "log_credit_cost_per_run": 0.0,
+      "suno_credit_cost_per_song": 0.0,
+      "suno_song_count": 0,
+      "additional_ai_costs": {},
+      "llm_input_tokens": 128,
+      "llm_output_tokens": 297,
+      "translation_characters": 904,
+      "llm_cost": 0.361,
+      "translation_cost": 0.01808,
+      "additional_ai_cost_total": 0,
+      "credit_cost": 0.0,
+      "total_cost": 0.37908,
+      "total_cost_with_credits": 0.37908,
+      "estimated_energy_kwh": 0.002402,
+      "estimated_emissions_kgco2e": 0.0,
+      "estimated_trees_cut": 1e-06
+    },
+    "status": "success",
+    "error_code": null
+  }
+}
